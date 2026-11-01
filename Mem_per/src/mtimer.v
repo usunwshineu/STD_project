@@ -1,5 +1,5 @@
 /*
- * mtimer.v - minimal CLINT-style machine timer for FreeRTOS on VexRiscv
+ * mtimer.v - CLINT-style machine timer for FreeRTOS on VexRiscv
  *
  * Register map (byte offsets from base, base = 0x7000_0000 in system.v):
  *   0x0  mtime[31:0]      read-only, counts every clk

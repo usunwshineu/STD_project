@@ -9,14 +9,8 @@
 module vex_bridge (
 	input  wire        clk,
 	input  wire        reset,			// active-high
-	// VexRiscv instruction bus
-	input  wire        iBus_cmd_valid,
-	output wire        iBus_cmd_ready,
-	input  wire [31:0] iBus_cmd_payload_pc,
-	output reg         iBus_rsp_valid,
-	output wire        iBus_rsp_payload_error,
-	output reg  [31:0] iBus_rsp_payload_inst,
-	// VexRiscv data bus
+	
+	//VexRiscv data bus
 	input  wire        dBus_cmd_valid,
 	output wire        dBus_cmd_ready,
 	input  wire        dBus_cmd_payload_wr,
@@ -26,7 +20,16 @@ module vex_bridge (
 	output reg         dBus_rsp_ready,
 	output wire        dBus_rsp_error,
 	output reg  [31:0] dBus_rsp_data,
-	// system bus
+
+	//VexRiscv instruction bus
+	input  wire        iBus_cmd_valid,
+	output wire        iBus_cmd_ready,
+	input  wire [31:0] iBus_cmd_payload_pc,
+	output reg         iBus_rsp_valid,
+	output wire        iBus_rsp_payload_error,
+	output reg  [31:0] iBus_rsp_payload_inst,
+
+	//system bus
 	output reg         mem_valid,
 	output reg         mem_instr,
 	output reg  [31:0] mem_addr,

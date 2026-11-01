@@ -63,7 +63,7 @@ module system(
 
 	VexRiscv cpu_I (
 		.clk                      (clk_12),
-		.reset                    (reset),				// active-high, same as this design
+		.reset                    (reset),				// active-high
 		.iBus_cmd_valid           (iBus_cmd_valid),
 		.iBus_cmd_ready           (iBus_cmd_ready),
 		.iBus_cmd_payload_pc      (iBus_cmd_payload_pc),
