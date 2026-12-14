@@ -1,0 +1,56 @@
+#Modifications in .scala file:
+cd ~/VexRiscv
+sbt "runMain vexriscv.demo.GenUp5k"         # writes VexRiscv.v into ~/VexRiscv
+grep -c csr_3860 VexRiscv.v                 # should print a number > 0 (3860 = mhartid)
+cp VexRiscv.v ~/Mem_per/src/VexRiscv.v
+
+#modifications in VexRiscv.v 
+cd icestorm
+rm -f code.hex temp.asc *.json *.asc *.bin
+make freertos
+head -2 code.hex            # must print 10010117 / 00010113
+make flash_freertos ICEPROG=/mnt/c/oss-cad-suite/bin/iceprog.exe
+
+
+#copy from wls to windows
+rsync -rlt --inplace --exclude='.git' ~/Mem_per/ /mnt/a/Master/Proiect/Mem_per/
+
+#check wsl vs windows files:
+cmp ~/Mem_per/src/VexRiscv.v /mnt/a/Master/Proiect/Mem_per/src/VexRiscv.v && echo same
+cmp ~/Mem_per/icestorm/up5k_riscv_freertos.bin /mnt/a/Master/Proiect/Mem_per/icestorm/up5k_riscv_freertos.bin && echo same
+
+#git update:
+rsync -a --exclude='.git' --exclude='FreeRTOS-Kernel' ~/Mem_per ~/STD_project/
+cd ~/STD_project && git add . && git commit -m "describe the change" && git push 
+
+                       iCE40UP5K  ·  clk_12 = 12 MHz (no PLL)
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ system.v                                                                     │
+│                                                                              │
+│  ┌──────────────────┐   iBus (simple)   ┌────────────┐                       │
+│  │ VexRiscv cpu_I   │──────────────────▶│            │   PicoRV32-style bus  │
+│  │ RV32I + Zicsr    │                   │ vex_bridge │   mem_valid / instr   │
+│  │ CSR: mstatus,    │   dBus (simple)   │ (ubridge)  │   mem_addr / wdata    │
+│  │ mie, mtvec, ...  │◀─────────────────▶│            │   mem_wstrb / rdata   │
+│  │                  │                   └────────────┘   mem_ready           │
+│  │                  │                          │                             │
+│  │ timerInterrupt ◀─┼──────────────┐           ▼                             │
+│  └──────────────────┘              │   ┌─────────────────────────────┐       │
+│     external/software IRQ = 0      │   │ address decoder             │       │
+│                                    │   │ on mem_addr[31:28]          │       │
+│                                    │   └──┬──┬──┬──┬──┬──┬──┬──┬─────┘       │
+│                                    │      │0 │1 │2 │3 │4 │5 │6 │7            │
+│                                    │      ▼  ▼  ▼  ▼  ▼  ▼  ▼  ▼             │
+│   ┌────────────────────────────────┼──── ROM  SPRAM GPIO ACIA WB  cnt btn tmr │
+│   │                                │      │   │    │    │    │   │   │   │   │
+│   │                                └──────┼───┼────┼────┼────┼───┼───┼───┘   │
+│   │ timer_irq                             │   │    │    │    │   │   │       │
+└───┼───────────────────────────────────────┼───┼────┼────┼────┼───┼───┼───────┘
+    │                                       │   │    │    │    │   │   │
+    └─ mtimer (0x7000_0000)                 │   │    │    │    │   │   └ buttons[2:0]
+                                            │   │    │    │    │   └ 32-bit stopwatch
+        8 KB BRAM ROM ◀─────────────────────┘   │    │    │    └ wb_bus → SB_SPI ×2, SB_I2C ×2
+        (boot loader, 1.5 KB used)              │    │    └ UART: TX pin 10, RX pin 11
+                                                │    └ gp_out[31:0] → d1-d4 (active-low), RGB
+        64 KB SPRAM ◀───────────────────────────┘
+        (FreeRTOS code + data)

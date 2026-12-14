@@ -18,8 +18,8 @@ module system(
 			spi0_sclk,
 			spi0_cs0,
 	
-	inout	spi1_mosi,		// SPI core 1
-			//spi1_miso,
+	inout	spi1_mosi,		// SPI core 1 (RFM69 radio)
+			spi1_miso,
 			spi1_sclk,
 			spi1_cs0,
 	
@@ -113,6 +113,8 @@ module system(
 		.mem_rdata                (mem_rdata)
 	);
 
+	reg mem_rdy;	// bus ready for the simple peripherals, see bottom
+
 	// Address decode
 	wire rom_sel = (mem_addr[31:28]==4'h0)&mem_valid ? 1'b1 : 1'b0;
 	wire ram_sel = (mem_addr[31:28]==4'h1)&mem_valid ? 1'b1 : 1'b0;
@@ -160,7 +162,7 @@ module system(
 	acia uacia(
 		.clk(clk_12),			// system clock
 		.rst(reset),			// system reset
-		.cs(ser_sel),			// chip select
+		.cs(ser_sel & ~mem_rdy),	// chip select: first clock of the access only (RX FIFO pops once)
 		.we(mem_wstrb[0]),		// write enable
 		.rs(mem_addr[2]),		// address
 		.rx(RX),				// serial receive
@@ -187,7 +189,7 @@ module system(
 		.spi0_sclk(spi0_sclk),	// spi core 0 sclk
 		.spi0_cs0(spi0_cs0),	// spi core 0 cs
 		.spi1_mosi(spi1_mosi),	// spi core 1 mosi
-		//.spi1_miso(spi1_miso),	// spi core 1 miso
+		.spi1_miso(spi1_miso),	// spi core 1 miso
 		.spi1_sclk(spi1_sclk),	// spi core 1 sclk
 		.spi1_cs0(spi1_cs0),	// spi core 1 cs
 		.i2c0_sda(i2c0_sda),	// i2c core 0 data
@@ -242,8 +244,7 @@ module system(
 			default: mem_rdata = 32'd0;
 		endcase
 	
-	// ready flag
-	reg mem_rdy;
+	// ready flag (declared near the top: the ACIA chip select uses it)
 	always @(posedge clk_12)
 		if(reset)
 			mem_rdy <= 1'b0;

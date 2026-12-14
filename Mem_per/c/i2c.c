@@ -200,3 +200,59 @@ int8_t i2c_rx(I2C_TypeDef *s, uint8_t addr, uint8_t reg, uint8_t *data, uint8_t 
 
     return 0;
 }
+
+/*
+ * read bytes from a device that has no register address (e.g. BH1750):
+ * START, address+R, read sz bytes, STOP
+ */
+int8_t i2c_read(I2C_TypeDef *s, uint8_t addr, uint8_t *data, uint8_t sz)
+{
+    uint8_t i;
+    uint32_t timeout;
+
+    s->I2CTXDR = (addr << 1) | 1;
+    s->I2CCMDR = I2C_CMD_STA | I2C_CMD_WR | I2C_CMD_CKSDIS;
+
+    if(i2c_wait_done(s)) {
+        i2c_stop(s);
+        return 3;
+    }
+
+    if(s->I2CSR & I2C_SR_RARC) {
+        i2c_stop(s);
+        return 1;
+    }
+
+    /* same read loop as i2c_rx() */
+    for(i = 0; i < sz; i++) {
+        uint8_t cmd = I2C_CMD_RD | I2C_CMD_CKSDIS;
+
+        if(i == sz - 1)
+            cmd |= I2C_CMD_ACK | I2C_CMD_STO;
+
+        s->I2CCMDR = cmd;
+
+        timeout = 100000;
+        while(timeout--) {
+            if(!(s->I2CSR & I2C_SR_TRRDY))
+                break;
+        }
+        if(!timeout)
+            return 3;
+
+        if(i2c_wait_done(s))
+            return 3;
+
+        timeout = 100000;
+        while(timeout--) {
+            if(s->I2CSR & I2C_SR_TRRDY)
+                break;
+        }
+        if(!timeout)
+            return 3;
+
+        data[i] = s->I2CRXDR;
+    }
+
+    return 0;
+}

@@ -1,8 +1,3 @@
-/*
- * mini_libc.c - the few C library functions the kernel needs.
- * The project links with -nostdlib (like ../c/Makefile), so FreeRTOS's
- * memset()/memcpy() calls (task stack fill, queue copies) must come from here.
- */
 #include <stddef.h>
 #include <stdint.h>
 

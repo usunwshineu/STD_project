@@ -16,14 +16,13 @@ module up5k_riscv(
 			spi0_sclk,
 			spi0_cs0,
 	
-	// SPI1 port on PMOD
+	// SPI1 port on PMOD: now the RFM69 radio (was the OLED)
 	inout	spi1_mosi,
-			//spi1_miso,
+			spi1_miso,		// RFM69 MISO, on the pin the OLED's DC used
 			spi1_sclk,
 			spi1_cs0,
 	
-	output	spi1_dc,
-			spi1_res,
+	output	spi1_res,
 			spi1_vccen,
 			spi1_pmoden,	
 	
@@ -102,7 +101,7 @@ module up5k_riscv(
 		end
 	end
 	
-	assign spi1_dc	    = gpio_o[20];
+	// spi1_dc (gpio_o[20]) removed: its pin is spi1_miso now
 	assign spi1_res	    = gpio_o[21];
 	assign spi1_vccen	= gpio_o[22];
 	assign spi1_pmoden	= gpio_o[23];
@@ -124,7 +123,7 @@ module up5k_riscv(
 		.spi0_cs0(spi0_cs0),
 	
 		.spi1_mosi(spi1_mosi),
-		//.spi1_miso(spi1_miso),
+		.spi1_miso(spi1_miso),
 		.spi1_sclk(spi1_sclk),
 		.spi1_cs0(spi1_cs0),
 	

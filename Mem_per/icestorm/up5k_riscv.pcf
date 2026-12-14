@@ -9,10 +9,11 @@ set_io spi0_cs0 16
 set_io spi0_io2  19
 set_io spi0_io3  18
 
-# OLED
+# SPI1 on the old OLED PMOD -> RFM69 radio
+# RFM69: SCK=27  MOSI=32  NSS=35  MISO=36  (36 was the OLED's DC pin)
 set_io spi1_mosi 32
 set_io spi1_cs0 35
-set_io spi1_dc 36
+set_io spi1_miso 36
 set_io spi1_res 34
 set_io spi1_vccen 31
 set_io spi1_pmoden 28
@@ -44,6 +45,7 @@ set_io b1 37
 set_io b2 42
 set_io b3 44
 
-# serial
+# serial, 256000 baud
+# RX 11 <- LD2450 radar TX     TX 9 -> USB-UART converter RX
 set_io RX 11
-set_io TX 10
+set_io TX 9
